@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>Clé — Authentification à deux facteurs</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(31, 111, 235, .16), transparent 55%),
+        #0d1117;
+    }
+
+    header {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(24px, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid #30363d;
+      background: rgba(13, 17, 23, .86);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #30363d;
+      border-radius: 9px;
+      background: #161b22;
+      color: #58a6ff;
+    }
+
+    .privacy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #8b949e;
+      font-size: 13px;
+    }
+
+    .privacy-dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; }
+
+    main { width: min(100% - 32px, 560px); margin: 72px auto 48px; }
+    h1 { margin: 0; font-size: clamp(30px, 6vw, 42px); letter-spacing: -.04em; }
+    .intro { margin: 12px 0 28px; color: #8b949e; line-height: 1.65; }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      background: #161b22;
+      box-shadow: 0 18px 55px rgba(0, 0, 0, .22);
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #30363d;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lock { color: #8b949e; display: inline-flex; }
+    .form { padding: 22px; }
+    label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 600; }
+    .hint { margin: -2px 0 12px; color: #8b949e; font-size: 12px; line-height: 1.5; }
+
+    .input-wrap { position: relative; }
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 42px 11px 13px;
+      border: 1px solid #30363d;
+      border-radius: 7px;
+      outline: none;
+      background: #0d1117;
+      color: #e6edf3;
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: .06em;
+    }
+
+    input:focus { border-color: #1f6feb; box-shadow: 0 0 0 3px rgba(31, 111, 235, .22); }
+    input[aria-invalid="true"] { border-color: #f85149; }
+
+    .visibility {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #8b949e;
+      cursor: pointer;
+    }
+
+    .visibility:hover { background: #21262d; color: #e6edf3; }
+    .error { min-height: 18px; margin: 7px 0 0; color: #ff7b72; font-size: 12px; }
+
+    .button {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid rgba(240, 246, 252, .1);
+      border-radius: 7px;
+      background: #238636;
+      color: white;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #2ea043; }
+    .button:disabled { cursor: wait; opacity: .7; }
+
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #30363d;
+      border-radius: 9px;
+      background: #0d1117;
+      text-align: center;
+    }
+
+    .result[hidden] { display: none; }
+    .result-label { margin: 0; color: #8b949e; font-size: 12px; }
+    .code-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; }
+    .code {
+      color: #e6edf3;
+      font-size: clamp(34px, 8vw, 44px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      letter-spacing: .16em;
+      padding-left: .16em;
+    }
+
+    .copy {
+      min-width: 62px;
+      padding: 7px 10px;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #161b22;
+      color: #c9d1d9;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy:hover { border-color: #8b949e; }
+    .timer { display: flex; align-items: center; justify-content: center; gap: 8px; color: #8b949e; font-size: 12px; }
+    .timer-track { width: 90px; height: 4px; overflow: hidden; border-radius: 99px; background: #30363d; }
+    .timer-bar { width: 100%; height: 100%; transform-origin: left; background: #58a6ff; }
+
+    .notice {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 14px 15px;
+      border: 1px solid rgba(56, 139, 253, .3);
+      border-radius: 8px;
+      background: rgba(56, 139, 253, .08);
+      color: #8b949e;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .notice strong { color: #c9d1d9; }
+    .notice-icon { flex: 0 0 auto; color: #58a6ff; }
+    footer { margin-top: 26px; color: #6e7681; font-size: 12px; text-align: center; }
+
+    @media (max-width: 520px) {
+      header { height: 60px; padding: 0 16px; }
+      .privacy { font-size: 11px; }
+      main { margin-top: 46px; }
+      .form { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="15" r="1.3" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>Clé</span>
+    </div>
+    <div class="privacy"><span class="privacy-dot"></span>Calcul local et privé</div>
+  </header>
+
+  <main>
+    <h1>Votre code, en toute simplicité.</h1>
+    <p class="intro">Générez un code de vérification à partir de votre clé secrète TOTP. Votre clé ne quitte jamais cet appareil.</p>
+
+    <section class="card" aria-labelledby="card-title">
+      <div class="card-heading" id="card-title">
+        <span class="lock" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Générer un code TOTP
+      </div>
+      <div class="form">
+        <form id="totp-form">
+          <label for="secret">Clé secrète</label>
+          <p class="hint">Entrez la clé Base32 fournie lors de la configuration de la 2FA. Les espaces sont ignorés.</p>
+          <div class="input-wrap">
+            <input id="secret" name="secret" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex. JBSWY3DPEHPK3PXP" required>
+            <button class="visibility" id="visibility" type="button" aria-label="Afficher la clé" title="Afficher la clé">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </button>
+          </div>
+          <p class="error" id="error" role="alert"></p>
+          <button class="button" id="generate" type="submit">Générer le code</button>
+        </form>
+
+        <div class="result" id="result" aria-live="polite" hidden>
+          <p class="result-label">Votre code de vérification</p>
+          <div class="code-row">
+            <output class="code" id="code">------</output>
+            <button class="copy" id="copy" type="button">Copier</button>
+          </div>
+          <div class="timer">
+            <span id="seconds">30 s</span>
+            <span class="timer-track"><span class="timer-bar" id="timer-bar"></span></span>
+            <span>avant renouvellement</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="notice">
+      <span class="notice-icon" aria-hidden="true">ⓘ</span>
+      <span><strong>Confidentialité :</strong> le code est calculé dans votre navigateur. La clé n'est ni envoyée au serveur ni enregistrée. N'entrez jamais votre clé sur un appareil partagé.</span>
+    </aside>
+    <footer>Code à usage unique basé sur le temps (TOTP)</footer>
+  </main>
+
+  <script>
+    const form = document.querySelector("#totp-form");
+    const secretInput = document.querySelector("#secret");
+    const error = document.querySelector("#error");
+    const result = document.querySelector("#result");
+    const codeOutput = document.querySelector("#code");
+    const secondsOutput = document.querySelector("#seconds");
+    const timerBar = document.querySelector("#timer-bar");
+    const generateButton = document.querySelector("#generate");
+    const base32Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let activeKey = null;
+    let updateTimer = null;
+
+    function decodeBase32(value) {
+      const clean = value.toUpperCase().replace(/[\s=-]/g, "");
+      if (!clean || !/^[A-Z2-7]+$/.test(clean)) {
+        throw new Error("Saisissez une clé secrète Base32 valide.");
+      }
+
+      let bits = "";
+      for (const char of clean) {
+        const index = base32Alphabet.indexOf(char);
+        if (index < 0) throw new Error("La clé contient un caractère Base32 invalide.");
+        bits += index.toString(2).padStart(5, "0");
+      }
+
+      const bytes = [];
+      for (let offset = 0; offset + 8 <= bits.length; offset += 8) {
+        bytes.push(parseInt(bits.slice(offset, offset + 8), 2));
+      }
+      if (bytes.length < 10) throw new Error("La clé doit contenir au moins 16 caractères Base32.");
+      return new Uint8Array(bytes);
+    }
+
+    async function importSecret(secret) {
+      return crypto.subtle.importKey("raw", decodeBase32(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    }
+
+    async function generateCode() {
+      const counter = Math.floor(Date.now() / 1000 / 30);
+      const message = new ArrayBuffer(8);
+      const view = new DataView(message);
+      view.setUint32(4, counter);
+      const digest = new Uint8Array(await crypto.subtle.sign("HMAC", activeKey, message));
+      const offset = digest[digest.length - 1] & 0x0f;
+      const binary = ((digest[offset] & 0x7f) << 24)
+        | ((digest[offset + 1] & 0xff) << 16)
+        | ((digest[offset + 2] & 0xff) << 8)
+        | (digest[offset + 3] & 0xff);
+      codeOutput.textContent = String(binary % 1000000).padStart(6, "0");
+      const remaining = 30 - (Math.floor(Date.now() / 1000) % 30);
+      secondsOutput.textContent = `${remaining} s`;
+      timerBar.style.transform = `scaleX(${remaining / 30})`;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.textContent = "";
+      secretInput.removeAttribute("aria-invalid");
+      generateButton.disabled = true;
+      try {
+        activeKey = await importSecret(secretInput.value);
+        await generateCode();
+        result.hidden = false;
+        if (updateTimer) clearInterval(updateTimer);
+        updateTimer = setInterval(() => {
+          generateCode().catch(() => {
+            error.textContent = "Impossible de générer le code. Vérifiez la clé saisie.";
+            clearInterval(updateTimer);
+            updateTimer = null;
+          });
+        }, 1000);
+      } catch (reason) {
+        activeKey = null;
+        result.hidden = true;
+        secretInput.setAttribute("aria-invalid", "true");
+        error.textContent = reason instanceof Error ? reason.message : "La génération du code a échoué.";
+      } finally {
+        generateButton.disabled = false;
+      }
+    });
+
+    document.querySelector("#visibility").addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      const showSecret = secretInput.type === "password";
+      secretInput.type = showSecret ? "text" : "password";
+      button.setAttribute("aria-label", showSecret ? "Masquer la clé" : "Afficher la clé");
+      button.title = showSecret ? "Masquer la clé" : "Afficher la clé";
+    });
+
+    document.querySelector("#copy").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      try {
+        await navigator.clipboard.writeText(codeOutput.textContent);
+        button.textContent = "Copié !";
+        setTimeout(() => { button.textContent = "Copier"; }, 1400);
+      } catch {
+        error.textContent = "La copie automatique est indisponible sur cette page.";
+      }
+    });
+  </script>
+</body>
+</html>
